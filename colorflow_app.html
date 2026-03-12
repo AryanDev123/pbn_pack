@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ColorFlow Packaging Game</title>
+  <style>
+    :root{
+      --bg:#0f172a;--panel:#111827;--card:#1f2937;--muted:#94a3b8;--text:#f8fafc;--accent:#22c55e;--accent2:#38bdf8;--danger:#ef4444;--border:#334155;--gold:#f59e0b;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(180deg,#0b1220,#111827 55%,#0b1220);color:var(--text)}
+    button,input,select{font:inherit}
+    .app{max-width:1280px;margin:0 auto;padding:20px}
+    .header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+    .title{font-size:32px;font-weight:800;letter-spacing:-.02em}
+    .subtitle{color:var(--muted);margin-top:6px}
+    .tabs{display:flex;gap:10px;flex-wrap:wrap}
+    .tab{padding:12px 18px;border-radius:14px;border:1px solid var(--border);background:#0b1220;color:var(--text);cursor:pointer;font-weight:700}
+    .tab.active{background:linear-gradient(135deg,#1d4ed8,#0ea5e9);border-color:transparent}
+    .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+    .panel,.card{background:rgba(17,24,39,.82);backdrop-filter: blur(8px);border:1px solid var(--border);border-radius:22px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+    .panel{padding:20px}
+    .card{padding:18px}
+    .section-title{font-size:20px;font-weight:800;margin:0 0 14px}
+    .muted{color:var(--muted)}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .field{display:flex;flex-direction:column;gap:8px;flex:1;min-width:160px}
+    label{font-size:13px;color:#cbd5e1;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+    input,select{padding:13px 14px;border-radius:14px;border:1px solid var(--border);background:#0b1220;color:var(--text);outline:none}
+    .btn{padding:13px 16px;border:none;border-radius:14px;cursor:pointer;font-weight:800}
+    .btn.primary{background:linear-gradient(135deg,#16a34a,#22c55e);color:white}
+    .btn.secondary{background:#0b1220;color:white;border:1px solid var(--border)}
+    .btn.warn{background:linear-gradient(135deg,#f59e0b,#f97316);color:#111827}
+    .btn.danger{background:linear-gradient(135deg,#dc2626,#ef4444);color:white}
+    .btn:disabled{opacity:.45;cursor:not-allowed}
+    .list{display:grid;gap:10px}
+    .item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;border-radius:16px;background:#0b1220;border:1px solid var(--border)}
+    .pill{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;background:#0b1220;border:1px solid var(--border);font-size:12px;font-weight:800;color:#e2e8f0}
+    .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .kpi{padding:16px;border-radius:18px;background:#0b1220;border:1px solid var(--border)}
+    .kpi .value{font-size:28px;font-weight:900;margin-top:6px}
+    .progress-wrap{background:#0b1220;border:1px solid var(--border);border-radius:999px;overflow:hidden;height:16px}
+    .progress-bar{height:100%;background:linear-gradient(90deg,#22c55e,#38bdf8);transition:width .25s ease}
+    .task-card{padding:24px;border-radius:24px;background:linear-gradient(180deg,rgba(30,41,59,.9),rgba(15,23,42,.96));border:1px solid var(--border)}
+    .task-type{display:inline-block;padding:8px 12px;border-radius:999px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);color:#86efac;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+    .task-title{font-size:34px;font-weight:900;line-height:1.08;margin:16px 0 10px;letter-spacing:-.03em}
+    .task-sub{font-size:18px;color:#dbeafe;margin-bottom:18px}
+    .checklist{display:grid;gap:10px;margin:18px 0}
+    .check{padding:12px 14px;border-radius:14px;background:#0b1220;border:1px solid var(--border);display:flex;gap:10px;align-items:flex-start}
+    .check .dot{width:12px;height:12px;border-radius:999px;background:linear-gradient(135deg,#22c55e,#38bdf8);margin-top:4px;flex:0 0 auto}
+    .worker-controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+    .phase-badge{font-weight:800;color:#fef3c7;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.3)}
+    .small{font-size:13px}
+    .table{width:100%;border-collapse:collapse;overflow:hidden;border-radius:16px;border:1px solid var(--border)}
+    .table th,.table td{padding:12px;border-bottom:1px solid var(--border);text-align:left;font-size:14px}
+    .table th{background:#0b1220;color:#cbd5e1;text-transform:uppercase;font-size:12px;letter-spacing:.05em}
+    .table tr:last-child td{border-bottom:none}
+    .empty{padding:18px;border:1px dashed var(--border);border-radius:16px;color:var(--muted);text-align:center;background:#0b1220}
+    .footer-note{margin-top:14px;color:var(--muted);font-size:13px}
+    .success{color:#86efac}
+    .danger-text{color:#fca5a5}
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr}
+      .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .task-title{font-size:28px}
+    }
+    @media (max-width: 640px){
+      .app{padding:14px}
+      .kpi-grid{grid-template-columns:1fr}
+      .task-title{font-size:24px}
+      .item{align-items:flex-start;flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app"></div>
+
+  <script>
+    const MASTER_COLORS = [
+      'White','Light Peach','Mauve','Olive Green','Turquoise Blue','Light Blue','Golden Yellow','Vermilion Hue','Prussian Blue','Cerulean Blue','Scarlet','Burnt Sienna','Yellow Ochre','Sap Green','Maroon','Black','Pink','Crimson','Burnt Umber','Chrome Yellow','Ultramarine Blue','Brilliant Purple','Lemon Yellow'
+    ];
+
+    const SEED_DESIGNS = [
+      {
+        name:'Whispering Waterscape',code:'WW',brushes:2,slots:[
+          d(0,'White'),d(1,'Light Peach'),d(2,'Mauve'),d(3,'Olive Green'),d(4,'Turquoise Blue'),d(5,'Light Blue'),
+          m(6,'WW-M1',[['White',80],['Burnt Sienna',15],['Black',5]]),d(7,'Golden Yellow'),d(8,'Vermilion Hue'),d(9,'Prussian Blue'),
+          m(10,'WW-M2',[['Turquoise Blue',60],['Prussian Blue',40]]),d(11,'Cerulean Blue'),d(12,'Scarlet'),d(13,'Burnt Sienna'),d(14,'Yellow Ochre'),d(15,'Sap Green'),d(16,'Maroon'),d(17,'Black')
+        ]
+      },
+      {
+        name:'Stillness of Sakura',code:'SOS',brushes:2,slots:[
+          d(0,'White'),d(1,'Pink'),m(2,'SOS-M1',[['Pink',75],['Crimson',25]]),d(3,'Light Peach'),d(4,'Burnt Sienna'),d(5,'Light Blue'),d(6,'Cerulean Blue'),d(7,'Turquoise Blue'),d(8,'Crimson'),m(9,'SOS-M2',[['Light Blue',70],['Black',30]]),d(10,'Scarlet'),d(11,'Yellow Ochre'),d(12,'Maroon'),d(13,'Burnt Umber'),d(14,'Black'),d(15,'Olive Green'),d(16,'Prussian Blue'),d(17,'Golden Yellow')
+        ]
+      },
+      {
+        name:'Coastal Escape Path',code:'CEP',brushes:2,slots:[
+          d(0,'White'),m(1,'CEP-M1',[['White',90],['Sap Green',10]]),d(2,'Olive Green'),m(3,'CEP-M2',[['Light Peach',60],['Burnt Sienna',25],['Black',15]]),m(4,'CEP-M3',[['Burnt Umber',45],['Light Peach',35],['Black',20]]),d(5,'Burnt Umber'),d(6,'Black'),d(7,'Light Blue'),d(8,'Light Peach'),d(9,'Burnt Sienna'),d(10,'Yellow Ochre'),d(11,'Golden Yellow'),d(12,'Crimson'),d(13,'Pink'),d(14,'Prussian Blue'),d(15,'Maroon'),d(16,'Scarlet'),d(17,'Turquoise Blue')
+        ]
+      },
+      {
+        name:'Springtime by Lake',code:'SBL',brushes:2,slots:[
+          d(0,'White'),m(1,'SBL-M1',[['White',92],['Sap Green',6],['Black',2]]),d(2,'Light Peach'),d(3,'Light Blue'),d(4,'Mauve'),m(5,'SBL-M2',[['Mauve',65],['White',20],['Black',15]]),m(6,'SBL-M3',[['Pink',70],['Crimson',20],['White',10]]),d(7,'Crimson'),d(8,'Pink'),d(9,'Cerulean Blue'),d(10,'Ultramarine Blue'),d(11,'Brilliant Purple'),d(12,'Prussian Blue'),d(13,'Burnt Umber'),d(14,'Burnt Sienna'),d(15,'Black'),d(16,'Turquoise Blue'),d(17,'Maroon')
+        ]
+      },
+      {
+        name:'Serenity in Nature',code:'SIN',brushes:2,slots:[
+          d(0,'White'),m(1,'SIN-M1',[['White',55],['Light Peach',25],['Yellow Ochre',20]]),d(2,'Light Peach'),d(3,'Chrome Yellow'),d(4,'Light Blue'),d(5,'Golden Yellow'),d(6,'Olive Green'),d(7,'Mauve'),d(8,'Yellow Ochre'),m(9,'SIN-M2',[['Light Blue',50],['Mauve',30],['Black',20]]),d(10,'Cerulean Blue'),d(11,'Burnt Sienna'),d(12,'Burnt Umber'),d(13,'Vermilion Hue'),d(14,'Scarlet'),d(15,'Pink'),d(16,'Turquoise Blue'),d(17,'Black')
+        ]
+      },
+      {
+        name:'Whispering Woods',code:'WWO',brushes:2,slots:[
+          d(0,'White'),d(1,'Light Blue'),d(2,'Cerulean Blue'),m(3,'WWO-M2',[['White',70],['Yellow Ochre',20],['Light Peach',10]]),d(4,'Mauve'),d(5,'Prussian Blue'),d(6,'Ultramarine Blue'),d(7,'Turquoise Blue'),d(8,'Yellow Ochre'),d(9,'Olive Green'),d(10,'Golden Yellow'),m(11,'WWO-M3',[['Black',80],['Ultramarine Blue',20]]),d(12,'Sap Green'),d(13,'Burnt Sienna'),d(14,'Chrome Yellow'),d(15,'Vermilion Hue'),d(16,'Maroon'),d(17,'Black')
+        ]
+      },
+      {
+        name:'Sandy Shores',code:'SSH',brushes:2,slots:[
+          d(0,'White'),m(1,'SSH-M1',[['White',75],['Mauve',25]]),d(2,'Yellow Ochre'),d(3,'Mauve'),m(4,'SSH-M2',[['Mauve',65],['Maroon',35]]),d(5,'Light Blue'),d(6,'Light Peach'),d(7,'Chrome Yellow'),d(8,'Scarlet'),d(9,'Crimson'),d(10,'Maroon'),d(11,'Vermilion Hue'),m(12,'SSH-M3',[['Ultramarine Blue',70],['Black',30]]),d(13,'Ultramarine Blue'),d(14,'Prussian Blue'),d(15,'Cerulean Blue'),d(16,'Black'),d(17,'Turquoise Blue')
+        ]
+      },
+      {
+        name:'Floral Fair',code:'FF',brushes:2,slots:[
+          d(0,'White'),m(1,'FF-M1',[['White',80],['Light Peach',20]]),d(2,'Light Peach'),m(3,'FF-M2',[['Mauve',55],['White',30],['Black',15]]),d(4,'Mauve'),d(5,'Yellow Ochre'),d(6,'Golden Yellow'),d(7,'Burnt Sienna'),d(8,'Burnt Umber'),m(9,'FF-M3',[['Burnt Umber',55],['Maroon',30],['Black',15]]),d(10,'Chrome Yellow'),d(11,'Black'),d(12,'Pink'),d(13,'Vermilion Hue'),m(14,'FF-M4',[['Pink',70],['Vermilion Hue',30]]),d(15,'Scarlet'),d(16,'Crimson'),d(17,'Maroon')
+        ]
+      },
+      {
+        name:'Celestial Calm',code:'CC',brushes:2,slots:[
+          d(0,'White'),m(1,'CC-M1',[['White',88],['Lemon Yellow',8],['Sap Green',4]]),d(2,'Light Blue'),m(3,'CC-M2',[['Light Blue',55],['Sap Green',25],['Black',20]]),m(4,'CC-M3',[['Prussian Blue',60],['Sap Green',25],['Black',15]]),d(5,'Cerulean Blue'),d(6,'Turquoise Blue'),d(7,'Ultramarine Blue'),d(8,'Prussian Blue'),d(9,'Olive Green'),m(10,'CC-M4',[['Ultramarine Blue',65],['Black',35]]),m(11,'CC-M5',[['Prussian Blue',35],['Black',65]]),d(12,'Black'),d(13,'Sap Green'),d(14,'Lemon Yellow'),d(15,'Maroon'),d(16,'Burnt Umber'),d(17,'Chrome Yellow')
+        ]
+      },
+      {
+        name:'Flower at the Heart Window',code:'FHW',brushes:2,slots:[
+          d(0,'White'),m(1,'FHW-M1',[['White',70],['Black',30]]),d(2,'Light Peach'),d(3,'Cerulean Blue'),d(4,'Prussian Blue'),d(5,'Burnt Umber'),d(6,'Ultramarine Blue'),d(7,'Olive Green'),d(8,'Yellow Ochre'),d(9,'Vermilion Hue'),d(10,'Golden Yellow'),d(11,'Black'),d(12,'Turquoise Blue'),d(13,'Burnt Sienna'),d(14,'Scarlet'),m(15,'FHW-M2',[['Pink',65],['Vermilion Hue',35]]),d(16,'Pink'),d(17,'Mauve')
+        ]
+      }
+    ];
+
+    function d(slot, stockColor){ return {slot, type:'direct', label:stockColor, stockColor}; }
+    function m(slot, mixCode, formula){ return {slot, type:'mix', label:mixCode, mixCode, formula: formula.map(([color,percent])=>({color,percent}))}; }
+
+    const STORAGE_KEY = 'colorflow-single-file-v1';
+    const defaultState = {
+      designs: SEED_DESIGNS,
+      todayOrders: [],
+      run: null,
+      mode: 'worker'
+    };
+
+    let state = loadState();
+    let view = 'worker';
+
+    function loadState(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {...structuredClone(defaultState), ...parsed};
+      }catch(e){ return structuredClone(defaultState); }
+    }
+    function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function money(n){ return Number(n||0).toLocaleString(); }
+    function escapeHtml(s){ return String(s).replace(/[&<>\"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+    function getDesign(code){ return state.designs.find(d=>d.code===code); }
+
+    function generateRun(){
+      const validOrders = state.todayOrders.filter(o=>o.quantity>0 && getDesign(o.designCode));
+      if(!validOrders.length){ alert('Add at least one design with quantity before starting.'); return; }
+
+      const tasks = [];
+      const directCounts = {};
+      const mixCounts = {};
+      let totalOrders = 0;
+      let totalPots = 0;
+      let totalBrushes = 0;
+
+      validOrders.forEach(order => {
+        const design = getDesign(order.designCode);
+        totalOrders += order.quantity;
+        totalPots += order.quantity * design.slots.length;
+        totalBrushes += order.quantity * (design.brushes || 0);
+        tasks.push({
+          id: uid(), phase:'Base Prep', type:'base', designCode:design.code, title:`Prepare ${order.quantity} boxes for ${design.name}`,
+          subtitle:`Add canvas and brushes, then keep them aside in the ${design.name} section.`,
+          instructions:[`Add 1 canvas to each of the ${order.quantity} boxes`,`Add ${design.brushes} brushes to each box`,`Keep all ${order.quantity} boxes aside in the ${design.name} area`],
+          quantity:order.quantity, done:false
+        });
+        design.slots.forEach(slot => {
+          if(slot.type === 'direct') directCounts[slot.stockColor] = (directCounts[slot.stockColor] || 0) + order.quantity;
+          else {
+            if(!mixCounts[slot.mixCode]) mixCounts[slot.mixCode] = {count:0, designName:design.name, designCode:design.code, formula:slot.formula};
+            mixCounts[slot.mixCode].count += order.quantity;
+          }
+        });
+      });
+
+      Object.keys(directCounts).sort().forEach(color => {
+        tasks.push({
+          id: uid(), phase:'Direct Colors', type:'direct-color', color, title:`Fill ${color}`,
+          subtitle:`Needed today: ${directCounts[color]} pots`,
+          instructions:[`Fill ${directCounts[color]} empty pots with ${color}`,`Place all filled pots into the ${color} tray/bin`,`Do not move to the next color until all ${directCounts[color]} pots are complete`],
+          quantity:directCounts[color], done:false
+        });
+      });
+
+      Object.keys(mixCounts).sort().forEach(code => {
+        const mix = mixCounts[code];
+        tasks.push({
+          id: uid(), phase:'Mix Colors', type:'mix-color', mixCode:code, designCode:mix.designCode, title:`Prepare ${code}`,
+          subtitle:`${mix.designName} · Needed today: ${mix.count} pots`,
+          instructions:[
+            `Mix according to the formula shown below`,
+            `Fill ${mix.count} pots with ${code}`,
+            `Place all filled pots into the ${code} tray/bin`
+          ],
+          formula: mix.formula,
+          quantity: mix.count,
+          done:false
+        });
+      });
+
+      validOrders.forEach(order => {
+        const design = getDesign(order.designCode);
+        const ingredientList = design.slots.map(slot => slot.type==='direct' ? slot.stockColor : slot.mixCode);
+        tasks.push({
+          id: uid(), phase:'Final Assembly', type:'assembly', designCode:design.code, title:`Complete ${order.quantity} kits for ${design.name}`,
+          subtitle:`Use ready pots only. No paint filling in this stage.`,
+          instructions:[
+            `For each of the ${order.quantity} boxes, add the required 18 ready pots`,
+            `Required pots: ${ingredientList.join(', ')}`,
+            `Check one final time before sealing each kit`
+          ],
+          recipe: ingredientList,
+          quantity: order.quantity, done:false
+        });
+      });
+
+      state.run = {
+        startedAt: new Date().toISOString(),
+        totalOrders,totalPots,totalBrushes,
+        tasks,
+        currentIndex:0,
+        status:'active'
+      };
+      saveState();
+      view='worker';
+      render();
+    }
+
+    function uid(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4); }
+
+    function completeCurrentTask(){
+      if(!state.run) return;
+      const idx = state.run.currentIndex;
+      if(state.run.tasks[idx]) state.run.tasks[idx].done = true;
+      const next = state.run.tasks.findIndex((t,i)=>i>idx && !t.done);
+      if(next === -1){
+        state.run.currentIndex = state.run.tasks.length;
+        state.run.status = 'completed';
+      } else state.run.currentIndex = next;
+      saveState(); render();
+    }
+
+    function goBackTask(){
+      if(!state.run) return;
+      const prev = [...state.run.tasks.keys()].reverse().find(i => i < state.run.currentIndex);
+      if(prev !== undefined) state.run.currentIndex = prev;
+      saveState(); render();
+    }
+
+    function resumeFirstIncomplete(){
+      if(!state.run) return;
+      const idx = state.run.tasks.findIndex(t=>!t.done);
+      state.run.currentIndex = idx === -1 ? state.run.tasks.length : idx;
+      state.run.status = idx === -1 ? 'completed' : 'active';
+      saveState(); render();
+    }
+
+    function resetToday(){
+      if(!confirm('Reset today\'s run and orders?')) return;
+      state.todayOrders = [];
+      state.run = null;
+      saveState(); render();
+    }
+
+    function addOrder(){
+      const designCode = document.getElementById('order-design').value;
+      const quantity = Number(document.getElementById('order-qty').value || 0);
+      if(!designCode || quantity <= 0){ alert('Choose a design and enter a quantity above 0.'); return; }
+      const existing = state.todayOrders.find(o=>o.designCode===designCode);
+      if(existing) existing.quantity += quantity;
+      else state.todayOrders.push({designCode, quantity});
+      saveState(); render();
+    }
+
+    function updateOrder(code, qty){
+      const order = state.todayOrders.find(o=>o.designCode===code);
+      if(!order) return;
+      order.quantity = Math.max(0, Number(qty||0));
+      state.todayOrders = state.todayOrders.filter(o=>o.quantity>0);
+      saveState(); render();
+    }
+
+    function removeOrder(code){
+      state.todayOrders = state.todayOrders.filter(o=>o.designCode!==code);
+      saveState(); render();
+    }
+
+    function resetSeedData(){
+      if(!confirm('Reset all data back to original seed designs?')) return;
+      state = structuredClone(defaultState);
+      saveState(); render();
+    }
+
+    function render(){
+      const app = document.getElementById('app');
+      app.innerHTML = `
+        <div class="header">
+          <div>
+            <div class="title">ColorFlow</div>
+            <div class="subtitle">A game-like packaging assistant for your paint-by-numbers kits</div>
+          </div>
+          <div class="tabs">
+            <button class="tab ${view==='worker'?'active':''}" onclick="setView('worker')">Worker Mode</button>
+            <button class="tab ${view==='admin'?'active':''}" onclick="setView('admin')">Admin Mode</button>
+          </div>
+        </div>
+        ${view==='worker' ? renderWorker() : renderAdmin()}
+      `;
+    }
+
+    function renderWorker(){
+      const run = state.run;
+      const doneCount = run ? run.tasks.filter(t=>t.done).length : 0;
+      const totalTasks = run ? run.tasks.length : 0;
+      const progressPct = totalTasks ? Math.round((doneCount/totalTasks)*100) : 0;
+      const currentTask = run && run.currentIndex < run.tasks.length ? run.tasks[run.currentIndex] : null;
+
+      return `
+        <div class="grid">
+          <div class="panel">
+            <div class="section-title">Today’s Mission</div>
+            ${run ? `
+              <div class="kpi-grid" style="margin-bottom:16px">
+                <div class="kpi"><div class="muted small">Total Orders</div><div class="value">${money(run.totalOrders)}</div></div>
+                <div class="kpi"><div class="muted small">Total Pots</div><div class="value">${money(run.totalPots)}</div></div>
+                <div class="kpi"><div class="muted small">Brushes</div><div class="value">${money(run.totalBrushes)}</div></div>
+                <div class="kpi"><div class="muted small">Tasks Done</div><div class="value">${doneCount}/${totalTasks}</div></div>
+              </div>
+              <div class="item" style="margin-bottom:16px;align-items:center">
+                <div>
+                  <div style="font-weight:900">Progress</div>
+                  <div class="muted">${doneCount} of ${totalTasks} tasks complete</div>
+                </div>
+                <div style="min-width:220px;flex:1">
+                  <div class="progress-wrap"><div class="progress-bar" style="width:${progressPct}%"></div></div>
+                </div>
+                <div class="pill">${progressPct}%</div>
+              </div>
+              ${currentTask ? renderTaskCard(currentTask) : `
+                <div class="task-card">
+                  <span class="task-type">Mission Complete</span>
+                  <div class="task-title success">All tasks finished</div>
+                  <div class="task-sub">Every base box, color batch, mix batch, and final assembly step is done.</div>
+                  <div class="checklist">
+                    <div class="check"><span class="dot"></span><div>Orders packed: <strong>${run.totalOrders}</strong></div></div>
+                    <div class="check"><span class="dot"></span><div>Pots processed: <strong>${run.totalPots}</strong></div></div>
+                    <div class="check"><span class="dot"></span><div>Ready for sealing and shipping</div></div>
+                  </div>
+                  <div class="worker-controls">
+                    <button class="btn secondary" onclick="view='admin';render()">Go to Admin</button>
+                    <button class="btn danger" onclick="resetToday()">Reset Today</button>
+                  </div>
+                </div>
+              `}
+            ` : `
+              <div class="empty">No active mission yet. Go to Admin Mode, add today’s orders, and start the packing game.</div>
+            `}
+          </div>
+          <div class="panel">
+            <div class="section-title">Quick Status</div>
+            ${run ? `
+              <div class="list">
+                <div class="item"><div><strong>Run status</strong><div class="muted">${escapeHtml(run.status)}</div></div><span class="pill ${run.status==='completed'?'phase-badge':''}">${run.status==='completed'?'Completed':'Active'}</span></div>
+                <div class="item"><div><strong>Current phase</strong><div class="muted">${currentTask ? escapeHtml(currentTask.phase) : 'Done'}</div></div></div>
+                <div class="item"><div><strong>Started</strong><div class="muted">${new Date(run.startedAt).toLocaleString()}</div></div></div>
+              </div>
+              <div class="section-title" style="margin-top:18px">Upcoming Tasks</div>
+              <div class="list">
+                ${run.tasks.slice(run.currentIndex, run.currentIndex+5).map((task,idx)=>`
+                  <div class="item">
+                    <div>
+                      <div style="font-weight:800">${idx===0?'Now':'Next'} · ${escapeHtml(task.title)}</div>
+                      <div class="muted small">${escapeHtml(task.phase)}</div>
+                    </div>
+                    <span class="pill">${escapeHtml(task.type)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="empty">Your worker sees one clean task at a time here after you generate today’s batch.</div>
+            `}
+            <div class="footer-note">Core rule locked in: paint filling always happens color by color across all active orders.</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTaskCard(task){
+      const formulaBlock = task.formula ? `
+        <div class="check">
+          <span class="dot"></span>
+          <div>
+            <div style="font-weight:800;margin-bottom:6px">Mix Formula</div>
+            ${task.formula.map(f=>`<div class="muted">${escapeHtml(f.color)} — ${f.percent}%</div>`).join('')}
+          </div>
+        </div>
+      ` : '';
+      return `
+        <div class="task-card">
+          <span class="task-type">${escapeHtml(task.phase)}</span>
+          <div class="task-title">${escapeHtml(task.title)}</div>
+          <div class="task-sub">${escapeHtml(task.subtitle || '')}</div>
+          <div class="checklist">
+            ${task.instructions.map(line=>`<div class="check"><span class="dot"></span><div>${escapeHtml(line)}</div></div>`).join('')}
+            ${formulaBlock}
+          </div>
+          <div class="worker-controls">
+            <button class="btn primary" onclick="completeCurrentTask()">Done</button>
+            <button class="btn secondary" onclick="goBackTask()">Back</button>
+            <button class="btn warn" onclick="resumeFirstIncomplete()">Resume</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdmin(){
+      const todaySummary = buildSummaryPreview();
+      return `
+        <div class="grid">
+          <div class="panel">
+            <div class="section-title">Today’s Order Entry</div>
+            <div class="row" style="margin-bottom:14px">
+              <div class="field">
+                <label>Design</label>
+                <select id="order-design">
+                  ${state.designs.map(d=>`<option value="${escapeHtml(d.code)}">${escapeHtml(d.name)} (${escapeHtml(d.code)})</option>`).join('')}
+                </select>
+              </div>
+              <div class="field" style="max-width:160px">
+                <label>Quantity</label>
+                <input id="order-qty" type="number" min="1" value="1" />
+              </div>
+            </div>
+            <div class="row" style="margin-bottom:18px">
+              <button class="btn primary" onclick="addOrder()">Add Design</button>
+              <button class="btn warn" onclick="generateRun()" ${state.todayOrders.length ? '' : 'disabled'}>Start Packing Game</button>
+              <button class="btn danger" onclick="resetToday()">Reset Today</button>
+            </div>
+            <div class="section-title">Today’s Batch</div>
+            ${state.todayOrders.length ? `
+              <div class="list">
+                ${state.todayOrders.map(order => {
+                  const design = getDesign(order.designCode);
+                  return `
+                    <div class="item">
+                      <div>
+                        <div style="font-weight:900">${escapeHtml(design.name)}</div>
+                        <div class="muted small">${escapeHtml(design.code)} · ${design.slots.length} color slots · ${design.brushes} brushes per kit</div>
+                      </div>
+                      <div class="row" style="align-items:center">
+                        <input type="number" min="0" value="${order.quantity}" onchange="updateOrder('${design.code}', this.value)" style="width:90px" />
+                        <button class="btn secondary" onclick="removeOrder('${design.code}')">Remove</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : `<div class="empty">Add today’s design quantities here, then start the game.</div>`}
+            <div class="section-title" style="margin-top:18px">Auto Summary</div>
+            ${todaySummary ? `
+              <div class="kpi-grid">
+                <div class="kpi"><div class="muted small">Total Kits</div><div class="value">${money(todaySummary.totalOrders)}</div></div>
+                <div class="kpi"><div class="muted small">Total Pots</div><div class="value">${money(todaySummary.totalPots)}</div></div>
+                <div class="kpi"><div class="muted small">Direct Colors Today</div><div class="value">${money(todaySummary.directColorKinds)}</div></div>
+                <div class="kpi"><div class="muted small">Mix Tasks Today</div><div class="value">${money(todaySummary.mixKinds)}</div></div>
+              </div>
+            ` : `<div class="empty">Summary appears after you add orders.</div>`}
+          </div>
+          <div class="panel">
+            <div class="section-title">Design Master Database</div>
+            <div class="item" style="margin-bottom:12px">
+              <div>
+                <div style="font-weight:900">Stored designs</div>
+                <div class="muted">${state.designs.length} seeded designs loaded in this file</div>
+              </div>
+              <button class="btn secondary" onclick="resetSeedData()">Reset Seed Data</button>
+            </div>
+            <div style="max-height:620px;overflow:auto">
+              <table class="table">
+                <thead>
+                  <tr><th>Design</th><th>Code</th><th>Brushes</th><th>Mixes</th></tr>
+                </thead>
+                <tbody>
+                  ${state.designs.map(design => `
+                    <tr>
+                      <td><strong>${escapeHtml(design.name)}</strong><div class="muted small">${design.slots.length} slots</div></td>
+                      <td>${escapeHtml(design.code)}</td>
+                      <td>${design.brushes}</td>
+                      <td>${design.slots.filter(s=>s.type==='mix').map(s=>escapeHtml(s.mixCode)).join(', ') || 'None'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div class="footer-note">This first version is intentionally simple: one self-contained file, local storage, no backend needed.</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildSummaryPreview(){
+      const orders = state.todayOrders.filter(o=>o.quantity>0);
+      if(!orders.length) return null;
+      let totalOrders = 0, totalPots = 0;
+      const directColorSet = new Set();
+      const mixSet = new Set();
+      orders.forEach(order=>{
+        const d = getDesign(order.designCode);
+        totalOrders += order.quantity;
+        totalPots += order.quantity * d.slots.length;
+        d.slots.forEach(slot => slot.type==='direct' ? directColorSet.add(slot.stockColor) : mixSet.add(slot.mixCode));
+      });
+      return {totalOrders,totalPots,directColorKinds:directColorSet.size,mixKinds:mixSet.size};
+    }
+
+    function setView(next){ view = next; render(); }
+    window.setView = setView;
+    window.addOrder = addOrder;
+    window.updateOrder = updateOrder;
+    window.removeOrder = removeOrder;
+    window.generateRun = generateRun;
+    window.completeCurrentTask = completeCurrentTask;
+    window.goBackTask = goBackTask;
+    window.resumeFirstIncomplete = resumeFirstIncomplete;
+    window.resetToday = resetToday;
+    window.resetSeedData = resetSeedData;
+
+    render();
+  </script>
+</body>
+</html>
